@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#222921">
+  <meta name="description" content="An introduction to Inference Trace and a measured concurrency tradeoff on Apple M4.">
+  <link rel="icon" href="./media/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./film.css">
+  <title>The cost of concurrency · Inference Trace</title>
+</head>
+<body class="film-page">
+  <header class="topbar">
+    <div class="nav film-shell">
+      <a class="brand" href="./" aria-label="Inference Trace home"><img src="./media/mark.svg" width="28" height="28" alt="">Inference Trace</a>
+      <a class="tool-link" href="./" aria-label="Open the interactive trace"><span data-icon="focus"></span> Open trace</a>
+    </div>
+  </header>
+  <main class="film-shell">
+    <div class="film-heading">
+      <div><p class="film-overline">Introduction film</p><h1>The cost of concurrency</h1></div>
+      <span>01:00 · Apple M4 study</span>
+    </div>
+    <video width="1920" height="1080" controls playsinline preload="metadata" poster="./media/film-poster.webp" aria-label="Inference Trace introduction film">
+      <source src="./media/inference-trace.mp4" type="video/mp4">
+      <track src="./media/film-en.vtt" kind="captions" srclang="en" label="English">
+      <track src="./media/film-zh.vtt" kind="subtitles" srclang="zh" label="简体中文">
+      <a href="./media/inference-trace.mp4">Download the introduction film</a>
+    </video>
+    <div class="film-links">
+      <a class="action" href="./#block=3&request=27&concurrency=4"><span data-icon="focus"></span> Open request #27</a>
+      <a class="quiet-button" href="./media/inference-trace.mp4" download><span data-icon="download"></span> Download MP4</a>
+      <a class="quiet-button" href="https://github.com/tyfuser/inference-trace/blob/main/docs/methodology.md"><span data-icon="document"></span> Capture method</a>
+    </div>
+    <details class="transcript">
+      <summary>Film transcript</summary>
+      <p>Inference Trace opens on a real recording. One Apple M4 runs Qwen2.5-0.5B-Instruct in llama.cpp. With the same prompts and output cap, one client sends requests serially. The other keeps up to four requests in flight.</p>
+      <p>The recorded runs use one elapsed-time ruler. Selecting request 27 opens a second shared ruler aligned to each dispatch. At concurrency 4 its first content arrives around 276 milliseconds after dispatch, 26 milliseconds beyond the 250-millisecond target. The inspector shows the timestamp of the actual content event.</p>
+      <p>Across three blocks, the serial setting delivers 139 output tokens per second and the four-way setting delivers 331. All 96 serial requests meet both the 250-millisecond first-content and three-second completion targets. Only 20 of 96 four-way requests meet both. Each setting completed all 96 attempts.</p>
+      <p>The bundled JSON and verification command reproduce the displayed metrics. Observations come from the client’s receipt of streaming events. The capture includes no server-stage timing.</p>
+    </details>
+  </main>
+  <script type="module" src="./icons.mjs"></script>
+</body>
+</html>

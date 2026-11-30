@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000 line:93%
+One model on an Apple M4.
+Where does the reply slow down?
+
+00:00:05.000 --> 00:00:10.000 line:93%
+Inference Trace compares captured
+streaming requests on a shared ruler.
+
+00:00:10.000 --> 00:00:15.000 line:93%
+This block shows 32 requests per condition.
+Select a request to inspect both runs.
+
+00:00:15.000 --> 00:00:21.000 line:93%
+Request 27 opens on a dispatch-relative ruler.
+Each tick marks received response content.
+
+00:00:21.000 --> 00:00:30.000 line:93%
+At concurrency 4, first content took 276 ms,
+about 26 ms past the 250 ms target.
+
+00:00:30.000 --> 00:00:34.500 line:93%
+Across all blocks, output rose
+from 139 to 331 tokens per second.
+
+00:00:34.500 --> 00:00:43.000 line:93%
+All 192 requests completed. The number
+meeting both targets fell from 96 to 20 of 96.
+
+00:00:43.000 --> 00:00:51.000 line:93%
+Recompute the result from the raw capture.
+The times are measured at the client.
+
+00:00:51.000 --> 00:01:00.000 line:93%
+Open request 27 in the live viewer
+or import your own capture.

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect streaming inference captures, compare concurrency runs and follow every claim to the request event.">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="icon" href="./media/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>Inference Trace</title>
+</head>
+<body>
+  <a href="#workspace" class="skip">Skip to capture</a>
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="./" aria-label="Inference Trace home"><img src="./media/mark.svg" width="28" height="28" alt="">Inference Trace</a>
+      <div class="nav-tools">
+        <a href="./film.html" class="tool-link" aria-label="Watch introduction"><span data-icon="play"></span><span class="tool-text">Watch film</span></a>
+        <a href="https://github.com/tyfuser/inference-trace" class="tool-link" aria-label="View GitHub repository"><span data-icon="github"></span><span class="tool-text">GitHub</span></a>
+        <button type="button" id="import" class="quiet-button import-tool"><span data-icon="import"></span> Open capture</button>
+        <input id="file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell workspace" id="workspace">
+    <section class="intro" aria-labelledby="headline">
+      <div class="intro-title">
+        <div class="source-line"><span data-icon="cpu"></span><span id="source">Recorded capture</span></div>
+        <h1 id="headline">The cost of concurrency</h1>
+        <p id="model" class="subtle">Comparing recorded inference requests</p>
+      </div>
+      <div id="headline-stat" class="headline-stat" aria-label="Requests meeting both latency targets"></div>
+    </section>
+
+    <div class="notice" id="notice" role="status" hidden></div>
+    <section id="pending" class="pending" aria-live="polite"><p>Opening the Apple M4 capture…</p></section>
+
+    <div id="viewer" hidden>
+      <section class="overview" aria-labelledby="overview-heading">
+        <div class="section-bar overview-bar">
+          <div class="heading-cluster">
+            <h2 id="overview-heading">Recorded runs</h2>
+            <span id="run-count" class="secondary" aria-live="polite"></span>
+          </div>
+          <div class="controls">
+            <label class="control"><span data-icon="layers"></span><span class="sr">Experiment block</span><select id="block" title="Experiment block"></select></label>
+            <label class="control" id="pair-control"><span data-icon="split"></span><span class="sr">Compared concurrency</span><select id="pair" title="Compared concurrency"></select></label>
+            <label class="control request-control"><span data-icon="focus"></span><span class="sr">Matched request</span><select id="request" title="Choose a request to inspect"></select></label>
+          </div>
+        </div>
+
+        <div class="ruler-grid"><span class="axis-label">Run elapsed</span><div id="ruler" class="ruler"></div></div>
+        <div id="run-tracks" class="run-tracks"></div>
+        <div class="legend">
+          <span><i class="key wait"></i>Waiting for content</span>
+          <span><i class="key stream"></i>Content received</span>
+          <span><i class="key active"></i>Selected request</span>
+          <span><i class="key failed"></i>Failed</span>
+        </div>
+      </section>
+
+      <div class="connection" aria-hidden="true">
+        <svg viewBox="0 0 1000 38" preserveAspectRatio="none"><path id="connector-fill"></path><path id="connector-line"></path></svg>
+        <span class="connection-label"><span data-icon="focus"></span><span id="zoom-label">Request detail</span></span>
+      </div>
+
+      <section class="inspection" aria-labelledby="request-title">
+        <div class="section-bar request-bar">
+          <div class="heading-cluster">
+            <h2 id="request-title">Request detail</h2>
+            <span id="request-group" class="secondary"></span>
+          </div>
+          <div class="controls request-controls">
+            <button id="prev" class="icon-button" type="button" title="Previous request" aria-label="Previous request"><span data-icon="left"></span></button>
+            <button id="next" class="icon-button" type="button" title="Next request" aria-label="Next request"><span data-icon="right"></span></button>
+            <button id="share" class="icon-button share" type="button" title="Copy link to selection" aria-label="Copy link to selection"><span data-icon="link"></span></button>
+          </div>
+        </div>
+        <div id="request-tracks" class="request-tracks"></div>
+
+        <details id="evidence" class="evidence" open>
+          <summary><span data-icon="logs"></span><span>Event inspection</span><span id="selected-run" class="summary-id"></span></summary>
+          <div class="evidence-inner">
+            <div id="signal" class="signal"></div>
+            <div class="log">
+              <div class="log-controls">
+                <span class="secondary" id="log-count"></span>
+                <button class="quiet-button" id="all-events" type="button" aria-pressed="false">Show all events</button>
+                <button class="quiet-button" id="export-events" type="button" aria-label="Download selected request events"><span data-icon="download"></span> Events</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Since send</th><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+                  <tbody id="event-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="comparison" aria-labelledby="comparison-heading">
+        <div class="section-bar"><h2 id="comparison-heading">Across all blocks</h2><a class="quiet-button method-link" href="https://github.com/tyfuser/inference-trace/blob/main/docs/methodology.md"><span data-icon="document"></span> Method</a></div>
+        <div class="table-wrap"><table id="metrics"></table></div>
+        <div class="bottom-tools">
+          <p id="protocol" class="secondary"></p>
+          <div class="controls">
+            <button class="quiet-button" type="button" id="reset" hidden>Restore sample</button>
+            <button class="action" type="button" id="download"><span data-icon="download"></span> Capture JSON</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div id="announce" class="sr" role="status"></div>
+  </main>
+  <footer class="shell site-footer"><span>Inference Trace</span><span>Client-side observations · no server-stage attribution</span></footer>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
