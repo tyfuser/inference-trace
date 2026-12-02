@@ -7,6 +7,7 @@ const source = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.woff2': 'font/woff2' };
 const port = Number(process.env.INFERENCE_TRACE_PORT ?? 4173);
+const host = process.env.INFERENCE_TRACE_HOST ?? '127.0.0.1';
 createServer((request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
@@ -32,4 +33,4 @@ createServer((request, response) => {
   } catch {
     response.writeHead(404).end('Not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/inference-trace/`));
+}).listen(port, host, () => console.log(`http://${host}:${port}/inference-trace/`));
